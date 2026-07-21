@@ -101,12 +101,13 @@ class ChatView extends ConsumerWidget {
                   const SizedBox(width: 6),
                   IconButton(
                     icon: const Icon(Icons.send, color: Colors.blue),
-                    onPressed: controller.text.trim().isEmpty
-                        ? null
-                        : () {
+                    onPressed: () {
+                      final texto = controller.text.trim();
+                      if (texto.isEmpty) return;
+
                       service.enviarMensaje(
                         Mensaje(
-                          texto: controller.text.trim(),
+                          texto: texto,
                           autor: usuario,
                           timestamp:
                           DateTime.now().millisecondsSinceEpoch,
