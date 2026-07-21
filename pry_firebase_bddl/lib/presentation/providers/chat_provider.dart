@@ -3,17 +3,9 @@ import '../../data/services/firebase_service.dart';
 import '../../domain/models/mensaje.dart';
 
 final firebaseServiceProvider =
-    Provider<FirebaseService>((ref) => FirebaseService());
+Provider<FirebaseService>((ref) => FirebaseService());
 
 final mensajesProvider = StreamProvider<List<Mensaje>>((ref) {
   final service = ref.read(firebaseServiceProvider);
-
-  return service.mensajeRef.onValue.map((event) {
-    final data = event.snapshot.value as Map<dynamic, dynamic>?;
-
-    if (data == null) return [];
-
-    return data.values.map((e) => Mensaje.fromJson(e)).toList()
-..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-  });
+  return service.recibirMensajes();
 });
