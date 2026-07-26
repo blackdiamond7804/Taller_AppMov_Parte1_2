@@ -48,6 +48,7 @@ class DefaultFirebaseOptions {
     authDomain: 'chatsito1-26138.firebaseapp.com',
     storageBucket: 'chatsito1-26138.firebasestorage.app',
     measurementId: 'G-SDSL4FJNG9',
+    databaseURL: 'https://chatsito1-26138-default-rtdb.firebaseio.com',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
@@ -56,6 +57,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '350436998133',
     projectId: 'chatsito1-26138',
     storageBucket: 'chatsito1-26138.firebasestorage.app',
+    databaseURL: 'https://chatsito1-26138-default-rtdb.firebaseio.com',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDsIU0IhLuc7bAAUL8-Z5jI4JFQFrLf1GE',

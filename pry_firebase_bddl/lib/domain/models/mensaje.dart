@@ -1,28 +1,40 @@
 class Mensaje {
+
+  final String emisor;
+  final String receptor;
+  final String nombreEmisor;
+  final String nombreReceptor;
   final String texto;
-  final String autor;
   final int timestamp;
 
   Mensaje({
-    required this.texto, 
-    required this.autor, 
-    required this.timestamp
+    required this.emisor,
+    required this.receptor,
+    required this.texto,
+    required this.timestamp, 
+    required this.nombreEmisor, 
+    required this.nombreReceptor,
   });
 
-  //metodo factory 
-  factory Mensaje.fromJson (Map<dynamic, dynamic> json){
+  factory Mensaje.fromJson(Map<dynamic, dynamic> json) {
     return Mensaje(
-      texto: json['texto'],
-      autor: json['autor'],
-      timestamp: json['timestamp']
+      emisor: json["emisor"],
+      receptor: json["receptor"],
+      texto: json["texto"],
+      timestamp: json["timestamp"],
+      nombreEmisor: json["nombreEmisor"],
+      nombreReceptor: json["nombreReceptor"]
     );
   }
 
-  Map<String, dynamic> toJson(){
+  Map<String, dynamic> toJson() {
     return {
-      'texto': texto,
-      'autor': autor,
-      'timestamp': timestamp
+      "emisor": emisor,
+      "receptor": receptor,
+      "texto": texto,
+      "timestamp": timestamp,
+      "nombreEmisor": nombreEmisor,
+      "nombreReceptor": nombreReceptor
     };
   }
 }

@@ -2,22 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/chat_provider.dart';
 import '../../domain/models/mensaje.dart';
+import '../providers/auth_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../domain/models/usuario.dart';
 
 class ChatView extends ConsumerWidget {
-  ChatView({super.key});
+  final Usuario usuarioDestino;
+
+  ChatView({
+    super.key,
+    required this.usuarioDestino
+  });
 
   final TextEditingController controller = TextEditingController();
-  final String usuario = "UsuarioDemo";
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mensajesAsync = ref.watch(mensajesProvider);
     final service = ref.read(firebaseServiceProvider);
+    final uidActual = FirebaseAuth.instance.currentUser!.uid;
+    final chatId = service.obtenerChatId(
+      uidActual,
+      usuarioDestino.uid,
+    );
+    final mensajesAsync = ref.watch(
+      mensajesProvider(chatId)
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chat en Tiempo Real'),
+        title: Text(usuarioDestino.nombre),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () async{
+              await ref.read(authProvider).logout();
+            }, 
+            icon: const Icon(Icons.logout)
+          )
+        ],
       ),
       body: Column(
         children: [
@@ -28,8 +50,9 @@ class ChatView extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 itemCount: mensajes.length,
                 itemBuilder: (_, i) {
-                  final m = mensajes[i];
-                  final esMio = m.autor == usuario;
+                  final lista = mensajes.reversed.toList();
+                  final m = lista[i];
+                  final esMio = m.emisor == uidActual;
 
                   return Align(
                     alignment:
@@ -56,13 +79,24 @@ class ChatView extends ConsumerWidget {
                               fontSize: 16,
                             ),
                           ),
+
                           const SizedBox(height: 4),
+
                           Text(
-                            m.autor,
+                            esMio ? "Tu" : usuarioDestino.nombre,
                             style: TextStyle(
                               fontSize: 11,
-                              color:
-                              esMio ? Colors.white70 : Colors.black54,
+                              color: esMio ? Colors.white70 : Colors.black54,
+                            ),
+                          ),
+
+                          Text(
+                            TimeOfDay.fromDateTime(
+                              DateTime.fromMillisecondsSinceEpoch(m.timestamp),
+                            ).format(context),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: esMio ? Colors.white70 : Colors.black54,
                             ),
                           ),
                         ],
@@ -101,15 +135,21 @@ class ChatView extends ConsumerWidget {
                   const SizedBox(width: 6),
                   IconButton(
                     icon: const Icon(Icons.send, color: Colors.blue),
-                    onPressed: controller.text.trim().isEmpty
-                        ? null
-                        : () {
-                      service.enviarMensaje(
+                    onPressed: () async {
+
+                      if(controller.text.trim().isEmpty){
+                        return;
+                      }
+
+                      await service.enviarMensaje(
+                        chatId, 
                         Mensaje(
+                          emisor: uidActual,
+                          receptor: usuarioDestino.uid,
+                          nombreEmisor: FirebaseAuth.instance.currentUser!.email!,
+                          nombreReceptor: usuarioDestino.nombre,
                           texto: controller.text.trim(),
-                          autor: usuario,
-                          timestamp:
-                          DateTime.now().millisecondsSinceEpoch,
+                          timestamp: DateTime.now().millisecondsSinceEpoch,
                         ),
                       );
                       controller.clear();

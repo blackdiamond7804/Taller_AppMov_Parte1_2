@@ -1,9 +1,10 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
-import 'presentation/views/chat_view.dart';
+import 'presentation/views/auth_wrapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,6 +12,13 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print("Notificacion recibida");
+    print(message.notification?.title);
+    print(message.notification?.body);
+    print("El usuario abrió la notificación");
+  });
 
   runApp(
     const ProviderScope(
@@ -26,7 +34,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: ChatView(),
+      //home: ChatView(),
+      home: const AuthWrapper(),
     );
   }
 }
